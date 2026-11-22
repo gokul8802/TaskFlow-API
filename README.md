@@ -159,7 +159,122 @@ Success Response: `200 OK`
 - Authentication: Required
 
 Success Response: `200 OK`
+## API Response Examples
 
+### 1. Registration Response — 201 Created
+
+```json
+{
+  "success": true,
+  "message": "User registered successfully",
+  "user": {
+    "id": 1,
+    "name": "Test User",
+    "email": "testuser@example.com"
+  }
+}
+```
+
+### 2. Login Response — 200 OK
+
+```json
+{
+  "success": true,
+  "message": "Login successful",
+  "token": "YOUR_JWT_TOKEN",
+  "user": {
+    "id": 1,
+    "name": "Test User",
+    "email": "testuser@example.com"
+  }
+}
+```
+
+### 3. Get All Tasks Response — 200 OK
+
+```json
+{
+  "success": true,
+  "count": 1,
+  "tasks": [
+    {
+      "id": 1,
+      "user_id": 1,
+      "title": "Complete project",
+      "description": "Build a REST API",
+      "status": "pending"
+    }
+  ]
+}
+```
+
+### 4. Create Task Response — 201 Created
+
+```json
+{
+  "success": true,
+  "message": "Task created successfully",
+  "task": {
+    "id": 1,
+    "title": "Complete project",
+    "description": "Build a REST API",
+    "status": "pending"
+  }
+}
+```
+
+### 5. Get Task by ID Response — 200 OK
+
+```json
+{
+  "success": true,
+  "task": {
+    "id": 1,
+    "user_id": 1,
+    "title": "Complete project",
+    "description": "Build a REST API",
+    "status": "pending"
+  }
+}
+```
+
+### 6. Update Task Response — 200 OK
+
+```json
+{
+  "success": true,
+  "message": "Task updated successfully"
+}
+```
+
+### 7. Delete Task Response — 200 OK
+
+```json
+{
+  "success": true,
+  "message": "Task deleted successfully"
+}
+```
+
+### Error Responses
+
+**401 Unauthorized**
+
+```json
+{
+  "success": false,
+  "message": "Access denied. Authentication token required."
+}
+```
+
+**404 Not Found**
+
+```json
+{
+  "success": false,
+  "message": "Task not found"
+}
+```
 ## Authentication
 
 Protected task endpoints require a valid JWT token.
