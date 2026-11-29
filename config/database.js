@@ -1,18 +1,27 @@
-const sqlite3 = require('sqlite3').verbose();
-const path = require('path');
+const { Pool } = require('pg');
 
-const dbPath = path.join(__dirname, '..', 'taskflow.db');
-
-const db = new sqlite3.Database(dbPath, (err) => {
-    if (err) {
-        console.error('Database connection failed:', err.message);
-    } else {
-        console.log('SQLite database connected successfully');
+function validateDatabaseEnv() {
+    if (!process.env.DATABASE_URL) {
+        throw new Error('DATABASE_URL is required');
     }
+}
+
+validateDatabaseEnv();
+
+const sslEnabled = process.env.DATABASE_SSL
+    ? process.env.DATABASE_SSL === 'true'
+    : process.env.NODE_ENV === 'production';
+
+const pool = new Pool({
+    connectionString: process.env.DATABASE_URL,
+    ssl: sslEnabled
+        ? { rejectUnauthorized: process.env.DATABASE_SSL_REJECT_UNAUTHORIZED === 'true' }
+        : false,
+    max: Number.parseInt(process.env.DATABASE_POOL_MAX || '10', 10)
 });
 
-db.serialize(() => {
-    db.run('PRAGMA foreign_keys = ON');
-});
-
-module.exports = db;
+module.exports = {
+    query: (text, params) => pool.query(text, params),
+    connect: () => pool.connect(),
+    close: () => pool.end()
+};

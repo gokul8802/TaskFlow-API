@@ -1,6 +1,6 @@
 # TaskFlow API
 
-A RESTful Task Management API built using Node.js, Express.js, and SQLite. It provides user authentication, secure task management, and CRUD operations.
+A RESTful Task Management API built using Node.js, Express.js, and PostgreSQL. It provides user authentication, secure task management, and CRUD operations.
 
 ## Features
 
@@ -10,14 +10,14 @@ A RESTful Task Management API built using Node.js, Express.js, and SQLite. It pr
 - Create, Read, Update, and Delete Tasks
 - User-specific Task Access
 - Input Validation
-- SQLite Database
+- PostgreSQL Database
 - Secure HTTP Headers using Helmet
 
 ## Technologies Used
 
 - Node.js
 - Express.js
-- SQLite
+- PostgreSQL (`pg`)
 - bcryptjs
 - JSON Web Token (JWT)
 - express-validator
@@ -45,21 +45,30 @@ A RESTful Task Management API built using Node.js, Express.js, and SQLite. It pr
    npm install
    ```
 
-4. Create a `.env` file in the project root:
+4. Copy `.env.example` to `.env` and set local values:
 
    ```env
    PORT=5000
-   JWT_SECRET=your_secure_secret
+   NODE_ENV=development
+   DATABASE_URL=postgresql://postgres:password@localhost:5432/taskflow
+   DATABASE_SSL=false
+   JWT_SECRET=replace-with-a-long-random-secret
    JWT_EXPIRES_IN=1d
+   FRONTEND_URL=http://localhost:5173
    ```
 
-5. Start the server:
+   Never commit `.env`. Keep its values in the deployment provider's environment settings.
+
+5. Run migrations and start the server:
 
    ```bash
-   node index.js
+   npm run migrate
+   npm start
    ```
 
 The API runs at `http://localhost:5000`.
+
+The server also automatically applies pending migrations during startup.
 
 ## API Endpoints
 
@@ -292,6 +301,21 @@ Obtain the token by using the login endpoint.
 - pending
 - in-progress
 - completed
+
+## Render deployment
+
+1. Create a Render PostgreSQL database and copy its internal or external `DATABASE_URL`.
+2. Create a Render web service using this repository.
+3. Set the build command to `npm install`.
+4. Set the start command to `npm start`.
+5. Add these environment variables in Render:
+   - `DATABASE_URL`
+   - `JWT_SECRET` with a strong random value
+   - `JWT_EXPIRES_IN=1d`
+   - `NODE_ENV=production`
+   - `FRONTEND_URL=https://your-frontend-url`
+   - `DATABASE_SSL=true` when the PostgreSQL host requires SSL
+6. Open `/api/health` after deployment; it should return `200` only when PostgreSQL is reachable.
 
 ## HTTP Status Codes
 
